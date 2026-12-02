@@ -17,53 +17,69 @@
     pre { white-space: pre-wrap; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
     .dl-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155; margin-top: 10px; flex-wrap: wrap; }
     .dl-btn { padding: 9px 16px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
-    .dl-btn:hover { background: #15803d; }
   </style>
 </head>
 <body>
   <div class="container" id="content">Đang tải dữ liệu...</div>
 
-  <script>
-    async function loadDetail() {
-      const params = new URLSearchParams(window.location.search);
-      const id = params.get('id');
-      const res = await fetch('./games.json');
-      const games = await res.json();
-      const game = games.find(g => g.id === id);
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-      const box = document.getElementById('content');
-      if (!game) {
-        box.innerHTML = '<a class="back" href="index.html">← Quay lại trang chủ</a><p>Không tìm thấy game.</p>';
-        return;
-      }
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFWoaV4wPFzSMWKHhR5LHNAwlpiHwM5x8",
+      authDomain: "game-mod-vn.firebaseapp.com",
+      projectId: "game-mod-vn",
+      storageBucket: "game-mod-vn.firebasestorage.app",
+      messagingSenderId: "1077850157612",
+      appId: "1:1077850157612:web:ed56b79c16f92ea2535789"
+    };
 
-      document.title = game.title;
-      box.innerHTML = `
-        <a class="back" href="index.html">← Quay lại danh sách</a>
-        <img src="${game.cover}" alt="${game.title}" />
-        <h1>${game.title}</h1>
-        <div class="meta">Nền tảng: <b>${game.platform}</b> | Thể loại: <b>${game.genre}</b> | Tình trạng: <b>${game.status}</b> | Dung lượng: <b>${game.size}</b></div>
-        <p>${game.summary}</p>
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
 
-        <h2>Tính năng Mod / Port</h2>
-        <ul>${game.modFeatures.map(f => `<li>${f}</li>`).join('')}</ul>
+    const params = new URLSearchParams(window.location.search);
+    const id = params.get("id");
+    const box = document.getElementById("content");
 
-        <h2>Hướng dẫn cài đặt</h2>
-        <pre>${game.guide}</pre>
+    if (!id) {
+      box.innerHTML = '<a class="back" href="index.html">← Quay lại danh sách</a><p>Thiếu mã game.</p>';
+    } else {
+      const snap = await getDoc(doc(db, "games", id));
+      if (!snap.exists()) {
+        box.innerHTML = '<a class="back" href="index.html">← Quay lại danh sách</a><p>Không tìm thấy game hoặc game chưa được duyệt.</p>';
+      } else {
+        const g = snap.data();
+        document.title = g.title || "Chi tiết Game";
+        const features = Array.isArray(g.modFeatures) ? g.modFeatures : [];
+        const downloads = Array.isArray(g.downloads) ? g.downloads : [];
 
-        <h2>Link tải về</h2>
-        ${game.downloads.map(d => `
-          <div class="dl-item">
-            <div>
-              <div><b>${d.label}</b></div>
-              <small style="color:#94a3b8">${d.note}</small>
+        box.innerHTML = `
+          <a class="back" href="index.html">← Quay lại danh sách</a>
+          ${g.cover ? `<img src="${g.cover}" alt="${g.title || ""}" />` : ""}
+          <h1>${g.title || ""}</h1>
+          <div class="meta">Nền tảng: <b>${g.platform || ""}</b> | Thể loại: <b>${g.genre || ""}</b> | Loại: <b>${g.modType || ""}</b> | Dung lượng: <b>${g.size || ""}</b></div>
+          <p>${g.summary || ""}</p>
+
+          <h2>Tính năng Mod / Port</h2>
+          <ul>${features.length ? features.map(f => `<li>${f}</li>`).join("") : "<li>Đang cập nhật</li>"}</ul>
+
+          <h2>Hướng dẫn cài đặt</h2>
+          <pre>${g.guide || "Chưa có hướng dẫn chi tiết."}</pre>
+
+          <h2>Link tải về</h2>
+          ${downloads.map(d => `
+            <div class="dl-item">
+              <div>
+                <div><b>${d.label || "Tải xuống"}</b></div>
+                <small style="color:#94a3b8">${d.note || ""}</small>
+              </div>
+              <a class="dl-btn" href="${d.url}" target="_blank" rel="noopener">Tải xuống</a>
             </div>
-            <a class="dl-btn" href="${d.url}" target="_blank" rel="noopener">Tải xuống</a>
-          </div>
-        `).join('')}
-      `;
+          `).join("")}
+        `;
+      }
     }
-    loadDetail();
   </script>
 </body>
 </html>

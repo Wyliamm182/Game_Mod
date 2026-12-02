@@ -6,82 +6,313 @@
   <title>Kho Game Mod & Việt Hóa</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; padding: 20px; }
-    .container { max-width: 1100px; margin: auto; }
-    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    body { background: #0f172a; color: #f8fafc; padding: 20px; line-height: 1.5; }
+    .container { max-width: 1120px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
     h1 { font-size: 1.5rem; color: #38bdf8; }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; }
-    input, select { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 160px; object-fit: cover; }
+    .auth-box, .panel, .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
+    .auth-box { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    .panel { padding: 18px; display: none; }
+    .panel.active { display: block; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+    textarea { min-height: 85px; resize: vertical; }
+    button, .btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
+    .btn-primary { background: #2563eb; color: #fff; }
+    .btn-success { background: #16a34a; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-muted { background: #475569; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+    .card { overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 155px; object-fit: cover; background: #0f172a; }
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
     .badges { display: flex; gap: 6px; flex-wrap: wrap; }
     .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; background: #0284c7; color: #fff; }
-    .badge.alt { background: #475569; }
-    .card h2 { font-size: 1.1rem; }
+    .badge.alt { background: #334155; }
     .card p { font-size: 0.9rem; color: #cbd5e1; flex: 1; }
-    .btn { display: block; text-align: center; padding: 10px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 8px; }
-    .btn:hover { background: #1d4ed8; }
+    .pending-item { border: 1px solid #334155; background: #0f172a; border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
+    .msg { font-size: 0.9rem; color: #38bdf8; margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
       <h1>KHO GAME MOD & VIỆT HÓA</h1>
-      <div class="controls">
-        <input type="text" id="search" placeholder="Tìm tên game..." />
-        <select id="platform">
+      <div id="user-status">Đang kiểm tra trạng thái...</div>
+    </header>
+
+    <!-- KHU VỰC ĐĂNG NHẬP -->
+    <section class="auth-box" id="login-box">
+      <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1;">
+        <input type="email" id="email" placeholder="Email đăng nhập..." style="max-width:240px;" />
+        <input type="password" id="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)..." style="max-width:220px;" />
+        <button class="btn-primary" id="btn-login">Đăng nhập</button>
+        <button class="btn-muted" id="btn-register">Đăng ký</button>
+      </div>
+      <div id="auth-msg" style="font-size:0.88rem; color:#94a3b8;">Đăng nhập để gửi game chờ kiểm duyệt.</div>
+    </section>
+
+    <!-- BỘ LỌC GAME -->
+    <section class="panel active">
+      <div class="filters">
+        <input type="text" id="search" placeholder="Tìm theo tên game..." />
+        <select id="filter-platform">
           <option value="ALL">Tất cả nền tảng</option>
           <option value="PC">PC</option>
           <option value="Android">Android</option>
           <option value="iOS">iOS</option>
         </select>
+        <select id="filter-genre">
+          <option value="ALL">Tất cả thể loại</option>
+          <option value="RPG">RPG</option>
+          <option value="Visual Novel">Visual Novel</option>
+          <option value="Action">Action</option>
+          <option value="Khác">Khác</option>
+        </select>
+        <select id="filter-status">
+          <option value="ALL">Tất cả loại bản</option>
+          <option value="Việt Hóa">Việt Hóa</option>
+          <option value="Mod">Mod</option>
+          <option value="Việt Hóa + Mod">Việt Hóa + Mod</option>
+        </select>
       </div>
-    </header>
-    <div class="grid" id="game-list"></div>
+    </section>
+
+    <!-- FORM GỬI GAME CHO USER ĐÃ ĐĂNG NHẬP -->
+    <section class="panel" id="submit-panel">
+      <h2 style="font-size:1.15rem; color:#38bdf8;">Gửi game lên (Chờ Admin kiểm duyệt)</h2>
+      <form id="game-form">
+        <div class="form-grid">
+          <input type="text" id="g-title" placeholder="Tên game + phiên bản (VD: Game X v1.0)" required />
+          <select id="g-platform">
+            <option value="Android">Android</option>
+            <option value="PC">PC</option>
+            <option value="iOS">iOS</option>
+          </select>
+          <select id="g-genre">
+            <option value="RPG">RPG</option>
+            <option value="Visual Novel">Visual Novel</option>
+            <option value="Action">Action</option>
+            <option value="Khác">Khác</option>
+          </select>
+          <select id="g-status">
+            <option value="Việt Hóa + Mod">Việt Hóa + Mod</option>
+            <option value="Mod">Mod</option>
+            <option value="Việt Hóa">Việt Hóa</option>
+          </select>
+          <input type="text" id="g-size" placeholder="Dung lượng (VD: 520 MB)" required />
+          <input type="url" id="g-cover" placeholder="Link ảnh cover (https://...)" required />
+          <input type="text" id="g-dl-label" placeholder="Tên nút tải (VD: Bản Mod - Drive)" required />
+          <input type="url" id="g-dl-url" placeholder="Link tải file game (https://...)" required />
+        </div>
+        <div class="form-grid">
+          <textarea id="g-summary" placeholder="Mô tả ngắn gọn nội dung game..." required></textarea>
+          <textarea id="g-features" placeholder="Tính năng Mod/Port (mỗi dòng 1 ý)..."></textarea>
+          <textarea id="g-guide" placeholder="Hướng dẫn cài đặt..."></textarea>
+        </div>
+        <div style="margin-top:12px;">
+          <button type="submit" class="btn-success">Gửi chờ kiểm duyệt</button>
+        </div>
+        <div class="msg" id="submit-msg"></div>
+      </form>
+    </section>
+
+    <!-- KHU VỰC KIỂM DUYỆT CHO ADMIN -->
+    <section class="panel" id="admin-panel">
+      <h2 style="font-size:1.15rem; color:#facc15;">Danh sách game chờ kiểm duyệt (Admin)</h2>
+      <div id="pending-list">Đang tải danh sách chờ duyệt...</div>
+    </section>
+
+    <!-- DANH SÁCH GAME ĐÃ DUYỆT -->
+    <section>
+      <div class="grid" id="game-list"></div>
+    </section>
   </div>
 
-  <script>
-    let allGames = [];
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
-    async function loadGames() {
-      const res = await fetch('./games.json');
-      allGames = await res.json();
+    const firebaseConfig = {
+      apiKey: "AIzaSyCFWoaV4wPFzSMWKHhR5LHNAwlpiHwM5x8",
+      authDomain: "game-mod-vn.firebaseapp.com",
+      projectId: "game-mod-vn",
+      storageBucket: "game-mod-vn.firebasestorage.app",
+      messagingSenderId: "1077850157612",
+      appId: "1:1077850157612:web:ed56b79c16f92ea2535789"
+    };
+
+    // Thay bằng User UID của bạn trong Firebase Authentication > Users
+    const ADMIN_UID = "YOUR_ADMIN_UID";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    let approvedGames = [];
+    let currentUser = null;
+
+    const el = (id) => document.getElementById(id);
+
+    async function loadApprovedGames() {
+      const q = query(collection(db, "games"), where("status", "==", "approved"));
+      const snap = await getDocs(q);
+      approvedGames = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderGames();
     }
 
     function renderGames() {
-      const keyword = document.getElementById('search').value.toLowerCase();
-      const platform = document.getElementById('platform').value;
-      const list = document.getElementById('game-list');
+      const kw = el("search").value.trim().toLowerCase();
+      const plat = el("filter-platform").value;
+      const genre = el("filter-genre").value;
+      const st = el("filter-status").value;
 
-      const filtered = allGames.filter(g => {
-        const matchName = g.title.toLowerCase().includes(keyword);
-        const matchPlat = platform === 'ALL' || g.platform === platform;
-        return matchName && matchPlat;
+      const list = approvedGames.filter(g => {
+        const matchKw = !kw || (g.title || "").toLowerCase().includes(kw) || (g.summary || "").toLowerCase().includes(kw);
+        const matchPlat = plat === "ALL" || g.platform === plat;
+        const matchGenre = genre === "ALL" || g.genre === genre;
+        const matchSt = st === "ALL" || g.modType === st;
+        return matchKw && matchPlat && matchGenre && matchSt;
       });
 
-      list.innerHTML = filtered.map(g => `
-        <div class="card">
-          <img src="${g.cover}" alt="${g.title}" />
-          <div class="card-body">
-            <div class="badges">
-              <span class="badge">${g.platform}</span>
-              <span class="badge alt">${g.status}</span>
-              <span class="badge alt">${g.size}</span>
+      el("game-list").innerHTML = list.length
+        ? list.map(g => `
+          <div class="card">
+            <img src="${g.cover || ""}" alt="${g.title || ""}" />
+            <div class="card-body">
+              <div class="badges">
+                <span class="badge">${g.platform || ""}</span>
+                <span class="badge alt">${g.genre || ""}</span>
+                <span class="badge alt">${g.modType || ""}</span>
+                <span class="badge alt">${g.size || ""}</span>
+              </div>
+              <h2 style="font-size:1.08rem;">${g.title || ""}</h2>
+              <p>${g.summary || ""}</p>
+              <a class="btn btn-primary" href="game.html?id=${encodeURIComponent(g.id)}">Xem chi tiết & Tải</a>
             </div>
-            <h2>${g.title}</h2>
-            <p>${g.summary}</p>
-            <a class="btn" href="game.html?id=${encodeURIComponent(g.id)}">Xem chi tiết & Tải</a>
           </div>
-        </div>
-      `).join('');
+        `).join("")
+        : `<p style="color:#94a3b8;">Chưa có game nào phù hợp bộ lọc.</p>`;
     }
 
-    document.getElementById('search').addEventListener('input', renderGames);
-    document.getElementById('platform').addEventListener('change', renderGames);
-    loadGames();
+    async function loadPendingGames() {
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      const q = query(collection(db, "games"), where("status", "==", "pending"));
+      const snap = await getDocs(q);
+      const pending = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+
+      el("pending-list").innerHTML = pending.length
+        ? pending.map(g => `
+          <div class="pending-item">
+            <div>
+              <div><b>${g.title}</b> <span class="badge">${g.platform}</span> <span class="badge alt">${g.modType}</span></div>
+              <small style="color:#94a3b8;">Người gửi: ${g.authorEmail || g.authorUid} | Dung lượng: ${g.size}</small>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button class="btn-success" onclick="window.approveGame('${g.id}')">Duyệt</button>
+              <button class="btn-danger" onclick="window.rejectGame('${g.id}')">Từ chối / Xóa</button>
+            </div>
+          </div>
+        `).join("")
+        : `<p style="color:#94a3b8; margin-top:8px;">Không có game nào đang chờ duyệt.</p>`;
+    }
+
+    window.approveGame = async (id) => {
+      await updateDoc(doc(db, "games", id), { status: "approved" });
+      await loadPendingGames();
+      await loadApprovedGames();
+    };
+
+    window.rejectGame = async (id) => {
+      await deleteDoc(doc(db, "games", id));
+      await loadPendingGames();
+    };
+
+    el("btn-login").addEventListener("click", async () => {
+      el("auth-msg").textContent = "Đang đăng nhập...";
+      try {
+        await signInWithEmailAndPassword(auth, el("email").value.trim(), el("password").value);
+        el("auth-msg").textContent = "";
+      } catch (err) {
+        el("auth-msg").textContent = "Lỗi đăng nhập: " + err.message;
+      }
+    });
+
+    el("btn-register").addEventListener("click", async () => {
+      el("auth-msg").textContent = "Đang tạo tài khoản...";
+      try {
+        await createUserWithEmailAndPassword(auth, el("email").value.trim(), el("password").value);
+        el("auth-msg").textContent = "Đăng ký thành công!";
+      } catch (err) {
+        el("auth-msg").textContent = "Lỗi đăng ký: " + err.message;
+      }
+    });
+
+    el("game-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      el("submit-msg").textContent = "Đang gửi bài chờ kiểm duyệt...";
+
+      const features = el("g-features").value.split("\n").map(s => s.trim()).filter(Boolean);
+      await addDoc(collection(db, "games"), {
+        title: el("g-title").value.trim(),
+        platform: el("g-platform").value,
+        genre: el("g-genre").value,
+        modType: el("g-status").value,
+        size: el("g-size").value.trim(),
+        cover: el("g-cover").value.trim(),
+        summary: el("g-summary").value.trim(),
+        modFeatures: features,
+        guide: el("g-guide").value.trim(),
+        downloads: [{
+          label: el("g-dl-label").value.trim(),
+          note: el("g-size").value.trim(),
+          url: el("g-dl-url").value.trim()
+        }],
+        status: "pending",
+        authorUid: currentUser.uid,
+        authorEmail: currentUser.email || "",
+        createdAt: serverTimestamp()
+      });
+
+      el("game-form").reset();
+      el("submit-msg").textContent = "Đã gửi game! Bài sẽ hiển thị sau khi Admin kiểm duyệt.";
+      await loadPendingGames();
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      currentUser = user;
+      if (user) {
+        const isAdm = user.uid === ADMIN_UID;
+        el("user-status").innerHTML = `
+          <span>Xin chào, <b>${user.email}</b> ${isAdm ? "(Admin)" : ""}</span>
+          <button class="btn-muted" id="btn-logout" style="margin-left:8px;">Đăng xuất</button>
+        `;
+        document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
+        el("login-box").style.display = "none";
+        el("submit-panel").classList.add("active");
+        if (isAdm) {
+          el("admin-panel").classList.add("active");
+          await loadPendingGames();
+        } else {
+          el("admin-panel").classList.remove("active");
+        }
+      } else {
+        el("user-status").textContent = "Chưa đăng nhập";
+        el("login-box").style.display = "flex";
+        el("submit-panel").classList.remove("active");
+        el("admin-panel").classList.remove("active");
+      }
+    });
+
+    ["search", "filter-platform", "filter-genre", "filter-status"].forEach(id => {
+      el(id).addEventListener("input", renderGames);
+      el(id).addEventListener("change", renderGames);
+    });
+
+    loadApprovedGames();
   </script>
 </body>
 </html>
