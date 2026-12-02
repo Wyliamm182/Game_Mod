@@ -3,43 +3,233 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kho Game Mod & Việt Hóa</title>
+  <title>CYBER MOD // Kho Game Mod & Việt Hóa</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
-    body { background: #0f172a; color: #f8fafc; padding: 20px; line-height: 1.5; }
-    .container { max-width: 1120px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
-    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; }
-    h1 { font-size: 1.5rem; color: #38bdf8; }
-    .auth-box, .panel, .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; }
-    .auth-box { padding: 14px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
+    :root {
+      --bg: #070913;
+      --panel: rgba(13, 18, 36, 0.9);
+      --panel-2: #111830;
+      --border: rgba(0, 240, 255, 0.22);
+      --cyan: #00f0ff;
+      --pink: #ff2a85;
+      --yellow: #ffd000;
+      --green: #00ff9d;
+      --red: #ff3b5c;
+      --text: #eef6ff;
+      --muted: #8fa3c4;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; }
+
+    body {
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 15%, rgba(255, 42, 133, 0.12), transparent 35%),
+        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 32px 32px, 32px 32px;
+      color: var(--text);
+      padding: 20px;
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 1160px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
+
+    header {
+      display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
+      padding: 16px 20px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--cyan);
+      border-radius: 10px;
+      box-shadow: 0 0 24px rgba(0, 240, 255, 0.08);
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--cyan);
+      text-shadow: 0 0 12px rgba(0, 240, 255, 0.45);
+    }
+
+    h1 span { color: var(--pink); }
+
+    .auth-box, .panel, .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      backdrop-filter: blur(8px);
+    }
+
+    .auth-box {
+      padding: 14px 16px;
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+    }
+
     .panel { padding: 18px; display: none; }
     .panel.active { display: block; }
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 12px; }
-    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #334155; background: #0f172a; color: #f8fafc; }
+
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+
+    .optional-box {
+      margin-top: 12px;
+      padding: 12px;
+      border: 1px dashed rgba(255, 42, 133, 0.45);
+      border-radius: 8px;
+      background: rgba(255, 42, 133, 0.04);
+    }
+
+    .optional-label {
+      font-size: 0.85rem;
+      color: var(--pink);
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 7px;
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      background: var(--panel-2);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.22);
+    }
+
     textarea { min-height: 85px; resize: vertical; }
-    button, .btn { padding: 10px 14px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; text-decoration: none; display: inline-block; text-align: center; }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-google { background: #ffffff; color: #0f172a; }
-    .btn-success { background: #16a34a; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-muted { background: #475569; color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
-    .card { overflow: hidden; display: flex; flex-direction: column; }
-    .card img { width: 100%; height: 155px; object-fit: cover; background: #0f172a; }
+
+    button, .btn {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 7px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      letter-spacing: 0.4px;
+      transition: transform 0.12s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    button:active, .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #00b8ff, #0066ff);
+      color: #041024;
+      box-shadow: 0 0 14px rgba(0, 184, 255, 0.3);
+    }
+
+    .btn-google {
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
+    }
+
+    .gg-logo {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .btn-success {
+      background: linear-gradient(135deg, #00ff9d, #00b871);
+      color: #041c12;
+      box-shadow: 0 0 14px rgba(0, 255, 157, 0.25);
+    }
+
+    .btn-danger {
+      background: linear-gradient(135deg, #ff3b5c, #b81432);
+      color: #fff;
+    }
+
+    .btn-muted {
+      background: #232f4d;
+      color: var(--text);
+      border: 1px solid rgba(143, 163, 196, 0.25);
+    }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(275px, 1fr)); gap: 18px; }
+
+    .card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      border-color: var(--cyan);
+      box-shadow: 0 8px 24px rgba(0, 240, 255, 0.14);
+    }
+
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      background: var(--panel-2);
+      border-bottom: 1px solid rgba(0, 240, 255, 0.15);
+    }
+
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+
     .badges { display: flex; gap: 6px; flex-wrap: wrap; }
-    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; background: #0284c7; color: #fff; }
-    .badge.alt { background: #334155; }
-    .card p { font-size: 0.9rem; color: #cbd5e1; flex: 1; }
-    .pending-item { border: 1px solid #334155; background: #0f172a; border-radius: 10px; padding: 12px; margin-top: 10px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center; }
-    .msg { font-size: 0.9rem; color: #38bdf8; margin-top: 8px; }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+    }
+
+    .badge.pink {
+      background: rgba(255, 42, 133, 0.15);
+      color: #ff7ab2;
+      border-color: rgba(255, 42, 133, 0.4);
+    }
+
+    .badge.alt {
+      background: rgba(143, 163, 196, 0.12);
+      color: #cbd5e1;
+      border-color: rgba(143, 163, 196, 0.25);
+    }
+
+    .card p { font-size: 0.9rem; color: var(--muted); flex: 1; }
+
+    .pending-item {
+      border: 1px solid rgba(255, 208, 0, 0.25);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 10px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
+    }
+
+    .msg { font-size: 0.9rem; color: var(--cyan); margin-top: 8px; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>KHO GAME MOD & VIỆT HÓA</h1>
+      <h1>CYBER<span>//</span>GAME MOD</h1>
       <div id="user-status">Đang kiểm tra trạng thái...</div>
     </header>
 
@@ -50,9 +240,17 @@
         <input type="password" id="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)..." style="max-width:210px;" />
         <button class="btn-primary" id="btn-login">Đăng nhập</button>
         <button class="btn-muted" id="btn-register">Đăng ký</button>
-        <button class="btn-google" id="btn-google">Đăng nhập bằng Google</button>
+        <button class="btn-google" id="btn-google">
+          <svg class="gg-logo" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.11-6.7-4.94H1.27v3.1C3.24 21.31 7.31 24 12 24z"/>
+            <path fill="#FBBC05" d="M5.3 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.61H1.27C.46 8.22 0 10.05 0 12s.46 3.78 1.27 5.39l4.03-3.1z"/>
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.69 1.27 6.61l4.03 3.1c.94-2.83 3.58-4.96 6.7-4.96z"/>
+          </svg>
+          <span>Đăng nhập bằng Google</span>
+        </button>
       </div>
-      <div id="auth-msg" style="font-size:0.88rem; color:#94a3b8;">Đăng nhập để gửi game chờ kiểm duyệt.</div>
+      <div id="auth-msg" style="font-size:0.88rem; color:var(--muted);">Đăng nhập để tải và quản lý game.</div>
     </section>
 
     <!-- BỘ LỌC GAME -->
@@ -81,9 +279,9 @@
       </div>
     </section>
 
-    <!-- FORM GỬI GAME CHO USER ĐÃ ĐĂNG NHẬP -->
+    <!-- FORM ĐĂNG GAME (CHỈ DÀNH CHO ĐỘI NGŨ WEB) -->
     <section class="panel" id="submit-panel">
-      <h2 style="font-size:1.15rem; color:#38bdf8;">Gửi game lên (Chờ Admin kiểm duyệt)</h2>
+      <h2 id="form-title" style="font-size:1.15rem; color:var(--cyan);">Đăng game trực tiếp (Đội ngũ — Hiện ngay)</h2>
       <form id="game-form">
         <div class="form-grid">
           <input type="text" id="g-title" placeholder="Tên game + phiên bản (VD: Game X v1.0)" required />
@@ -103,18 +301,30 @@
             <option value="Mod">Mod</option>
             <option value="Việt Hóa">Việt Hóa</option>
           </select>
-          <input type="text" id="g-size" placeholder="Dung lượng (VD: 520 MB)" required />
+          <input type="text" id="g-size" placeholder="Dung lượng game (VD: 520 MB)" required />
           <input type="url" id="g-cover" placeholder="Link ảnh cover (https://...)" required />
-          <input type="text" id="g-dl-label" placeholder="Tên nút tải (VD: Bản Mod - Drive)" required />
-          <input type="url" id="g-dl-url" placeholder="Link tải file game (https://...)" required />
+          <input type="text" id="g-dl-label" placeholder="Tên nút tải game (VD: Bản Game - Drive)" required />
+          <input type="url" id="g-dl-url" placeholder="Link tải game chính (https://...)" required />
         </div>
+
+        <!-- LINK MOD / SAVE DATA RỜI (KHÔNG BẮT BUỘC) -->
+        <div class="optional-box">
+          <span class="optional-label">FILE MOD / SAVE DATA RỜI (TÙY CHỌN — KHÔNG BẮT BUỘC)</span>
+          <div class="form-grid" style="margin-top:0;">
+            <input type="text" id="g-mod-label" placeholder="Tên file mod/save (VD: Save Full Tiền / Mod Patch)" />
+            <input type="text" id="g-mod-size" placeholder="Dung lượng mod/save (VD: 12 MB)" />
+            <input type="url" id="g-mod-url" placeholder="Link tải mod/save rời (https://...)" />
+          </div>
+        </div>
+
         <div class="form-grid">
           <textarea id="g-summary" placeholder="Mô tả ngắn gọn nội dung game..." required></textarea>
           <textarea id="g-features" placeholder="Tính năng Mod/Port (mỗi dòng 1 ý)..."></textarea>
-          <textarea id="g-guide" placeholder="Hướng dẫn cài đặt..."></textarea>
+          <textarea id="g-guide" placeholder="Hướng dẫn cài đặt (và cách chép save/mod rời nếu có)..."></textarea>
         </div>
+
         <div style="margin-top:12px;">
-          <button type="submit" class="btn-success">Gửi chờ kiểm duyệt</button>
+          <button type="submit" class="btn-success" id="btn-submit-game">Đăng game ngay</button>
         </div>
         <div class="msg" id="submit-msg"></div>
       </form>
@@ -122,7 +332,7 @@
 
     <!-- KHU VỰC KIỂM DUYỆT CHO ADMIN -->
     <section class="panel" id="admin-panel">
-      <h2 style="font-size:1.15rem; color:#facc15;">Danh sách game chờ kiểm duyệt (Admin)</h2>
+      <h2 style="font-size:1.15rem; color:var(--yellow);">Danh sách game chờ kiểm duyệt (Admin)</h2>
       <div id="pending-list">Đang tải danh sách chờ duyệt...</div>
     </section>
 
@@ -146,7 +356,6 @@
       appId: "1:1077850157612:web:ed56b79c16f92ea2535789"
     };
 
-    // Thay bằng User UID của bạn trong Firebase Authentication > Users
     const ADMIN_UID = "sjyMaVfhg5TO4SeE1OgTcFIhAE82";
 
     const app = initializeApp(firebaseConfig);
@@ -181,23 +390,27 @@
       });
 
       el("game-list").innerHTML = list.length
-        ? list.map(g => `
-          <div class="card">
-            <img src="${g.cover || ""}" alt="${g.title || ""}" />
-            <div class="card-body">
-              <div class="badges">
-                <span class="badge">${g.platform || ""}</span>
-                <span class="badge alt">${g.genre || ""}</span>
-                <span class="badge alt">${g.modType || ""}</span>
-                <span class="badge alt">${g.size || ""}</span>
+        ? list.map(g => {
+            const hasExtraMod = Array.isArray(g.downloads) && g.downloads.length > 1;
+            return `
+              <div class="card">
+                <img src="${g.cover || ""}" alt="${g.title || ""}" />
+                <div class="card-body">
+                  <div class="badges">
+                    <span class="badge">${g.platform || ""}</span>
+                    <span class="badge alt">${g.genre || ""}</span>
+                    <span class="badge alt">${g.modType || ""}</span>
+                    <span class="badge alt">${g.size || ""}</span>
+                    ${hasExtraMod ? `<span class="badge pink">+ Mod/Save rời</span>` : ""}
+                  </div>
+                  <h2 style="font-size:1.08rem;">${g.title || ""}</h2>
+                  <p>${g.summary || ""}</p>
+                  <a class="btn btn-primary" href="game.html?id=${encodeURIComponent(g.id)}">Xem chi tiết & Tải</a>
+                </div>
               </div>
-              <h2 style="font-size:1.08rem;">${g.title || ""}</h2>
-              <p>${g.summary || ""}</p>
-              <a class="btn btn-primary" href="game.html?id=${encodeURIComponent(g.id)}">Xem chi tiết & Tải</a>
-            </div>
-          </div>
-        `).join("")
-        : `<p style="color:#94a3b8;">Chưa có game nào phù hợp bộ lọc.</p>`;
+            `;
+          }).join("")
+        : `<p style="color:var(--muted);">Chưa có game nào phù hợp bộ lọc.</p>`;
     }
 
     async function loadPendingGames() {
@@ -211,7 +424,7 @@
           <div class="pending-item">
             <div>
               <div><b>${g.title}</b> <span class="badge">${g.platform}</span> <span class="badge alt">${g.modType}</span></div>
-              <small style="color:#94a3b8;">Người gửi: ${g.authorEmail || g.authorUid} | Dung lượng: ${g.size}</small>
+              <small style="color:var(--muted);">Người gửi: ${g.authorEmail || g.authorUid} | Dung lượng: ${g.size}</small>
             </div>
             <div style="display:flex; gap:8px;">
               <button class="btn-success" onclick="window.approveGame('${g.id}')">Duyệt</button>
@@ -219,7 +432,7 @@
             </div>
           </div>
         `).join("")
-        : `<p style="color:#94a3b8; margin-top:8px;">Không có game nào đang chờ duyệt.</p>`;
+        : `<p style="color:var(--muted); margin-top:8px;">Không có game nào đang chờ duyệt.</p>`;
     }
 
     window.approveGame = async (id) => {
@@ -265,10 +478,28 @@
 
     el("game-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser) return;
-      el("submit-msg").textContent = "Đang gửi bài chờ kiểm duyệt...";
+      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+
+      el("submit-msg").textContent = "Đang đăng game trực tiếp...";
 
       const features = el("g-features").value.split("\n").map(s => s.trim()).filter(Boolean);
+      const downloads = [{
+        label: el("g-dl-label").value.trim(),
+        note: "File game — " + el("g-size").value.trim(),
+        url: el("g-dl-url").value.trim()
+      }];
+
+      const modUrl = el("g-mod-url").value.trim();
+      if (modUrl) {
+        const modLabel = el("g-mod-label").value.trim() || "File Mod / Save Data rời";
+        const modSize = el("g-mod-size").value.trim();
+        downloads.push({
+          label: modLabel,
+          note: modSize ? `Mod / Save rời — ${modSize}` : "Mod / Save rời",
+          url: modUrl
+        });
+      }
+
       await addDoc(collection(db, "games"), {
         title: el("g-title").value.trim(),
         platform: el("g-platform").value,
@@ -279,20 +510,16 @@
         summary: el("g-summary").value.trim(),
         modFeatures: features,
         guide: el("g-guide").value.trim(),
-        downloads: [{
-          label: el("g-dl-label").value.trim(),
-          note: el("g-size").value.trim(),
-          url: el("g-dl-url").value.trim()
-        }],
-        status: "pending",
+        downloads,
+        status: "approved",
         authorUid: currentUser.uid,
         authorEmail: currentUser.email || "",
         createdAt: serverTimestamp()
       });
 
       el("game-form").reset();
-      el("submit-msg").textContent = "Đã gửi game! Bài sẽ hiển thị sau khi Admin kiểm duyệt.";
-      await loadPendingGames();
+      el("submit-msg").textContent = "Đã đăng game thành công và hiển thị ngay trên trang chủ!";
+      await loadApprovedGames();
     });
 
     onAuthStateChanged(auth, async (user) => {
@@ -300,16 +527,18 @@
       if (user) {
         const isAdm = user.uid === ADMIN_UID;
         el("user-status").innerHTML = `
-          <span>Xin chào, <b>${user.email || user.displayName || user.uid}</b> ${isAdm ? "(Admin)" : ""}</span>
+          <span>Xin chào, <b>${user.email || user.displayName || user.uid}</b> ${isAdm ? '<span class="badge pink">ADMIN</span>' : ""}</span>
           <button class="btn-muted" id="btn-logout" style="margin-left:8px;">Đăng xuất</button>
         `;
         document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
         el("login-box").style.display = "none";
-        el("submit-panel").classList.add("active");
+
         if (isAdm) {
+          el("submit-panel").classList.add("active");
           el("admin-panel").classList.add("active");
           await loadPendingGames();
         } else {
+          el("submit-panel").classList.remove("active");
           el("admin-panel").classList.remove("active");
         }
       } else {
