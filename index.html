@@ -3,18 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CYBER MOD // Kho Game Mod & Việt Hóa</title>
+  <title>CYBER MOD // Kho Game & Đề Xuất</title>
   <style>
     :root {
       --bg: #070913;
-      --panel: rgba(13, 18, 36, 0.9);
+      --panel: rgba(13, 18, 36, 0.92);
       --panel-2: #111830;
       --border: rgba(0, 240, 255, 0.22);
       --cyan: #00f0ff;
       --pink: #ff2a85;
-      --yellow: #ffd000;
       --green: #00ff9d;
-      --red: #ff3b5c;
+      --yellow: #ffd000;
       --text: #eef6ff;
       --muted: #8fa3c4;
     }
@@ -35,7 +34,7 @@
       min-height: 100vh;
     }
 
-    .container { max-width: 1160px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
+    .container { max-width: 1180px; margin: auto; display: flex; flex-direction: column; gap: 20px; }
 
     header {
       display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center;
@@ -72,9 +71,16 @@
     .panel { padding: 18px; display: none; }
     .panel.active { display: block; }
 
-    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(185px, 1fr)); gap: 10px; }
+    .section-title {
+      font-size: 1.12rem;
+      color: var(--cyan);
+      margin-bottom: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
 
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-top: 12px; }
+    .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-top: 10px; }
 
     .optional-box {
       margin-top: 12px;
@@ -91,6 +97,13 @@
       letter-spacing: 0.5px;
       margin-bottom: 8px;
       display: block;
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
     input, select, textarea {
@@ -140,21 +153,12 @@
       box-shadow: 0 0 12px rgba(255, 255, 255, 0.2);
     }
 
-    .gg-logo {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-    }
+    .gg-logo { width: 18px; height: 18px; flex-shrink: 0; }
 
     .btn-success {
       background: linear-gradient(135deg, #00ff9d, #00b871);
       color: #041c12;
       box-shadow: 0 0 14px rgba(0, 255, 157, 0.25);
-    }
-
-    .btn-danger {
-      background: linear-gradient(135deg, #ff3b5c, #b81432);
-      color: #fff;
     }
 
     .btn-muted {
@@ -187,7 +191,6 @@
     }
 
     .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-
     .badges { display: flex; gap: 6px; flex-wrap: wrap; }
 
     .badge {
@@ -206,6 +209,12 @@
       border-color: rgba(255, 42, 133, 0.4);
     }
 
+    .badge.green {
+      background: rgba(0, 255, 157, 0.14);
+      color: var(--green);
+      border-color: rgba(0, 255, 157, 0.35);
+    }
+
     .badge.alt {
       background: rgba(143, 163, 196, 0.12);
       color: #cbd5e1;
@@ -213,44 +222,91 @@
     }
 
     .card p { font-size: 0.9rem; color: var(--muted); flex: 1; }
-
-    .pending-item {
-      border: 1px solid rgba(255, 208, 0, 0.25);
-      background: var(--panel-2);
-      border-radius: 8px;
-      padding: 12px;
-      margin-top: 10px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: center;
-    }
-
     .msg { font-size: 0.9rem; color: var(--cyan); margin-top: 8px; }
+    .user-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>CYBER<span>//</span>GAME MOD</h1>
+      <h1>CYBER<span>//</span>GAME HUB</h1>
       <div id="user-status">Đang kiểm tra trạng thái...</div>
     </header>
 
-    <!-- KHU VỰC ĐĂNG NHẬP -->
+    <!-- ĐĂNG NHẬP & ĐĂNG KÝ ĐẦY ĐỦ THÔNG TIN -->
     <section class="auth-box" id="login-box">
-      <div style="display:flex; flex-wrap:wrap; gap:8px; flex:1; align-items:center;">
-        <input type="email" id="email" placeholder="Email đăng nhập..." style="max-width:220px;" />
-        <input type="password" id="password" placeholder="Mật khẩu (tối thiểu 6 ký tự)..." style="max-width:210px;" />
-        <button class="btn-primary" id="btn-login">Đăng nhập</button>
-        <button class="btn-muted" id="btn-register">Đăng ký</button>
-        <button class="btn-google" id="btn-google">
-          <svg class="gg-logo" viewBox="0 0 24 24" aria-hidden="true">
-            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
-            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.11-6.7-4.94H1.27v3.1C3.24 21.31 7.31 24 12 24z"/>
-            <path fill="#FBBC05" d="M5.3 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.61H1.27C.46 8.22 0 10.05 0 12s.46 3.78 1.27 5.39l4.03-3.1z"/>
-            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.69 1.27 6.61l4.03 3.1c.94-2.83 3.58-4.96 6.7-4.96z"/>
-          </svg>
-          <span>Đăng nhập bằng Google</span>
-        </button>
+      <div style="width:100%;">
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <input type="email" id="email" placeholder="Email..." style="max-width:210px;" />
+          <input type="password" id="password" placeholder="Mật khẩu (≥ 6 ký tự)..." style="max-width:190px;" />
+          <button class="btn-primary" id="btn-login">Đăng nhập</button>
+          <button class="btn-google" id="btn-google">
+            <svg class="gg-logo" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-8.87z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.15-4.05 1.15-3.12 0-5.76-2.11-6.7-4.94H1.27v3.1C3.24 21.31 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.3 14.29c-.24-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.61H1.27C.46 8.22 0 10.05 0 12s.46 3.78 1.27 5.39l4.03-3.1z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.24 2.69 1.27 6.61l4.03 3.1c.94-2.83 3.58-4.96 6.7-4.96z"/>
+            </svg>
+            <span>Google</span>
+          </button>
+        </div>
+
+        <div class="optional-box" style="margin-top:10px;">
+          <span class="optional-label">TẠO TÀI KHOẢN MỚI (BẮT BUỘC TÊN, GIỚI TÍNH, NGÀY SINH ĐỂ ĐỀ XUẤT GAME)</span>
+          <div class="form-grid" style="margin-top:0;">
+            <div>
+              <label for="reg-name">Tên hiển thị</label>
+              <input type="text" id="reg-name" placeholder="Nhập tên của bạn..." />
+            </div>
+            <div>
+              <label for="reg-gender">Giới tính</label>
+              <select id="reg-gender">
+                <option value="Nam">Nam</option>
+                <option value="Nữ">Nữ</option>
+                <option value="Khác">Khác</option>
+              </select>
+            </div>
+            <div>
+              <label for="reg-dob">Ngày tháng năm sinh</label>
+              <input type="date" id="reg-dob" />
+            </div>
+            <div style="display:flex; align-items:flex-end;">
+              <button class="btn-success" id="btn-register" style="width:100%;">Đăng ký tài khoản</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="auth-msg" class="msg" style="color:var(--muted);"></div>
       </div>
-      <div id="auth-msg" style="font-size:0.88rem; color:var(--muted);">Đăng nhập để tải và quản lý game.</div>
+    </section>
+
+    <!-- KHU VỰC SETTING (ĐỔI TÊN & GIỚI TÍNH) -->
+    <section class="panel" id="setting-panel">
+      <h2 class="section-title">Setting tài khoản (Đổi tên & Giới tính)</h2>
+      <form id="setting-form">
+        <div class="form-grid" style="margin-top:0;">
+          <div>
+            <label for="set-name">Tên hiển thị mới</label>
+            <input type="text" id="set-name" required />
+          </div>
+          <div>
+            <label for="set-gender">Giới tính</label>
+            <select id="set-gender">
+              <option value="Nam">Nam</option>
+              <option value="Nữ">Nữ</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </div>
+          <div>
+            <label>UID tài khoản</label>
+            <input type="text" id="set-uid" disabled />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button type="submit" class="btn-primary" style="width:100%;">Lưu thay đổi</button>
+          </div>
+        </div>
+        <div class="msg" id="setting-msg"></div>
+      </form>
     </section>
 
     <!-- BỘ LỌC GAME -->
@@ -266,25 +322,28 @@
         <select id="filter-genre">
           <option value="ALL">Tất cả thể loại</option>
           <option value="RPG">RPG</option>
-          <option value="Visual Novel">Visual Novel</option>
           <option value="Action">Action</option>
+          <option value="Adventure">Adventure</option>
+          <option value="Simulation">Simulation</option>
           <option value="Khác">Khác</option>
         </select>
-        <select id="filter-status">
-          <option value="ALL">Tất cả loại bản</option>
-          <option value="Việt Hóa">Việt Hóa</option>
-          <option value="Mod">Mod</option>
-          <option value="Việt Hóa + Mod">Việt Hóa + Mod</option>
+        <select id="filter-age">
+          <option value="ALL">Mọi độ tuổi</option>
+          <option value="0">0+ (Mọi lứa tuổi)</option>
+          <option value="7">7+</option>
+          <option value="12">12+</option>
+          <option value="16">16+</option>
+          <option value="18">18+</option>
         </select>
       </div>
     </section>
 
-    <!-- FORM ĐĂNG GAME (CHỈ DÀNH CHO ĐỘI NGŨ WEB) -->
+    <!-- FORM ĐĂNG GAME (CHỈ DÀNH CHO ADMIN) -->
     <section class="panel" id="submit-panel">
-      <h2 id="form-title" style="font-size:1.15rem; color:var(--cyan);">Đăng game trực tiếp (Đội ngũ — Hiện ngay)</h2>
+      <h2 class="section-title">Đăng game trực tiếp (Admin)</h2>
       <form id="game-form">
         <div class="form-grid">
-          <input type="text" id="g-title" placeholder="Tên game + phiên bản (VD: Game X v1.0)" required />
+          <input type="text" id="g-title" placeholder="Tên game + phiên bản" required />
           <select id="g-platform">
             <option value="Android">Android</option>
             <option value="PC">PC</option>
@@ -292,51 +351,47 @@
           </select>
           <select id="g-genre">
             <option value="RPG">RPG</option>
-            <option value="Visual Novel">Visual Novel</option>
             <option value="Action">Action</option>
+            <option value="Adventure">Adventure</option>
+            <option value="Simulation">Simulation</option>
             <option value="Khác">Khác</option>
           </select>
-          <select id="g-status">
-            <option value="Việt Hóa + Mod">Việt Hóa + Mod</option>
-            <option value="Mod">Mod</option>
-            <option value="Việt Hóa">Việt Hóa</option>
+          <select id="g-min-age">
+            <option value="0">Độ tuổi phù hợp: 0+ (Tất cả)</option>
+            <option value="7">Độ tuổi phù hợp: 7+</option>
+            <option value="12">Độ tuổi phù hợp: 12+</option>
+            <option value="16">Độ tuổi phù hợp: 16+</option>
+            <option value="18">Độ tuổi phù hợp: 18+</option>
           </select>
           <input type="text" id="g-size" placeholder="Dung lượng game (VD: 520 MB)" required />
           <input type="url" id="g-cover" placeholder="Link ảnh cover (https://...)" required />
-          <input type="text" id="g-dl-label" placeholder="Tên nút tải game (VD: Bản Game - Drive)" required />
+          <input type="text" id="g-dl-label" placeholder="Tên nút tải game (VD: Link Tải Game)" required />
           <input type="url" id="g-dl-url" placeholder="Link tải game chính (https://...)" required />
         </div>
 
-        <!-- LINK MOD / SAVE DATA RỜI (KHÔNG BẮT BUỘC) -->
         <div class="optional-box">
-          <span class="optional-label">FILE MOD / SAVE DATA RỜI (TÙY CHỌN — KHÔNG BẮT BUỘC)</span>
+          <span class="optional-label">FILE RỜI (SAVE / MOD / PATCH — TÙY CHỌN)</span>
           <div class="form-grid" style="margin-top:0;">
-            <input type="text" id="g-mod-label" placeholder="Tên file mod/save (VD: Save Full Tiền / Mod Patch)" />
-            <input type="text" id="g-mod-size" placeholder="Dung lượng mod/save (VD: 12 MB)" />
-            <input type="url" id="g-mod-url" placeholder="Link tải mod/save rời (https://...)" />
+            <input type="text" id="g-mod-label" placeholder="Tên file rời (VD: Save Data / File Rời)" />
+            <input type="text" id="g-mod-size" placeholder="Dung lượng file rời (VD: 10 MB)" />
+            <input type="url" id="g-mod-url" placeholder="Link tải file rời (https://...)" />
           </div>
         </div>
 
         <div class="form-grid">
-          <textarea id="g-summary" placeholder="Mô tả ngắn gọn nội dung game..." required></textarea>
-          <textarea id="g-features" placeholder="Tính năng Mod/Port (mỗi dòng 1 ý)..."></textarea>
-          <textarea id="g-guide" placeholder="Hướng dẫn cài đặt (và cách chép save/mod rời nếu có)..."></textarea>
+          <textarea id="g-summary" placeholder="Mô tả ngắn gọn game..." required></textarea>
+          <textarea id="g-features" placeholder="Điểm nổi bật / ghi chú (mỗi dòng 1 ý)..."></textarea>
+          <textarea id="g-guide" placeholder="Hướng dẫn cài đặt..."></textarea>
         </div>
 
         <div style="margin-top:12px;">
-          <button type="submit" class="btn-success" id="btn-submit-game">Đăng game ngay</button>
+          <button type="submit" class="btn-success">Đăng game ngay</button>
         </div>
         <div class="msg" id="submit-msg"></div>
       </form>
     </section>
 
-    <!-- KHU VỰC KIỂM DUYỆT CHO ADMIN -->
-    <section class="panel" id="admin-panel">
-      <h2 style="font-size:1.15rem; color:var(--yellow);">Danh sách game chờ kiểm duyệt (Admin)</h2>
-      <div id="pending-list">Đang tải danh sách chờ duyệt...</div>
-    </section>
-
-    <!-- DANH SÁCH GAME ĐÃ DUYỆT -->
+    <!-- DANH SÁCH GAME -->
     <section>
       <div class="grid" id="game-list"></div>
     </section>
@@ -344,8 +399,29 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-    import { getFirestore, collection, addDoc, getDocs, updateDoc, deleteDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      getDocs,
+      getDoc,
+      setDoc,
+      updateDoc,
+      doc,
+      runTransaction,
+      query,
+      where,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFWoaV4wPFzSMWKHhR5LHNAwlpiHwM5x8",
@@ -356,22 +432,98 @@
       appId: "1:1077850157612:web:ed56b79c16f92ea2535789"
     };
 
-    const ADMIN_UID = "sjyMaVfhg5TO4SeE1OgTcFIhAE82";
+    const ADMIN_AUTH_UID = "sjyMaVfhg5TO4SeE1OgTcFIhAE82";
+    const ADMIN_CUSTOM_UID = 10000001;
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const googleProvider = new GoogleAuthProvider();
 
-    let approvedGames = [];
+    let gamesCache = [];
     let currentUser = null;
+    let currentProfile = null;
 
     const el = (id) => document.getElementById(id);
 
-    async function loadApprovedGames() {
+    function calcAge(dobStr) {
+      if (!dobStr) return null;
+      const dob = new Date(dobStr);
+      if (Number.isNaN(dob.getTime())) return null;
+      const now = new Date();
+      let age = now.getFullYear() - dob.getFullYear();
+      const m = now.getMonth() - dob.getMonth();
+      if (m < 0 || (m === 0 && now.getDate() < dob.getDate())) age--;
+      return Math.max(0, age);
+    }
+
+    function isRecommendedForUser(game, profile) {
+      if (!profile) return false;
+      const minAge = Number(game.minAge || 0);
+      const age = calcAge(profile.dob);
+      if (age !== null && age < minAge) return false;
+      const gender = profile.gender;
+      const genre = (game.genre || "").toLowerCase();
+      if (gender === "Nam" && (genre === "action" || genre === "rpg")) return true;
+      if (gender === "Nữ" && (genre === "adventure" || genre === "simulation" || genre === "rpg")) return true;
+      return age !== null && minAge <= age;
+    }
+
+    async function ensureUserProfile(user, extraInfo = null) {
+      const userRef = doc(db, "users", user.uid);
+      const snap = await getDoc(userRef);
+
+      if (snap.exists()) {
+        const data = snap.data();
+        if (user.uid === ADMIN_AUTH_UID && data.uidNumber !== ADMIN_CUSTOM_UID) {
+          await updateDoc(userRef, { uidNumber: ADMIN_CUSTOM_UID, role: "admin" });
+          return { ...data, uidNumber: ADMIN_CUSTOM_UID, role: "admin" };
+        }
+        return data;
+      }
+
+      if (user.uid === ADMIN_AUTH_UID) {
+        const adminProfile = {
+          authUid: user.uid,
+          uidNumber: ADMIN_CUSTOM_UID,
+          name: extraInfo?.name || user.displayName || "Admin",
+          gender: extraInfo?.gender || "Nam",
+          dob: extraInfo?.dob || "2000-01-01",
+          role: "admin",
+          createdAt: serverTimestamp()
+        };
+        await setDoc(userRef, adminProfile);
+        return adminProfile;
+      }
+
+      const counterRef = doc(db, "counters", "users");
+      const assignedUid = await runTransaction(db, async (tx) => {
+        const counterSnap = await tx.get(counterRef);
+        const lastUid = counterSnap.exists() && typeof counterSnap.data().lastUid === "number"
+          ? Math.max(counterSnap.data().lastUid, ADMIN_CUSTOM_UID)
+          : ADMIN_CUSTOM_UID;
+        const nextUid = lastUid + 1;
+        tx.set(counterRef, { lastUid: nextUid }, { merge: true });
+        return nextUid;
+      });
+
+      const newProfile = {
+        authUid: user.uid,
+        uidNumber: assignedUid,
+        name: extraInfo?.name || user.displayName || user.email?.split("@")[0] || `User${assignedUid}`,
+        gender: extraInfo?.gender || "Khác",
+        dob: extraInfo?.dob || "",
+        role: "member",
+        createdAt: serverTimestamp()
+      };
+      await setDoc(userRef, newProfile);
+      return newProfile;
+    }
+
+    async function loadGames() {
       const q = query(collection(db, "games"), where("status", "==", "approved"));
       const snap = await getDocs(q);
-      approvedGames = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      gamesCache = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderGames();
     }
 
@@ -379,29 +531,35 @@
       const kw = el("search").value.trim().toLowerCase();
       const plat = el("filter-platform").value;
       const genre = el("filter-genre").value;
-      const st = el("filter-status").value;
+      const ageFilter = el("filter-age").value;
 
-      const list = approvedGames.filter(g => {
+      let list = gamesCache.filter(g => {
         const matchKw = !kw || (g.title || "").toLowerCase().includes(kw) || (g.summary || "").toLowerCase().includes(kw);
         const matchPlat = plat === "ALL" || g.platform === plat;
         const matchGenre = genre === "ALL" || g.genre === genre;
-        const matchSt = st === "ALL" || g.modType === st;
-        return matchKw && matchPlat && matchGenre && matchSt;
+        const matchAge = ageFilter === "ALL" || Number(g.minAge || 0) <= Number(ageFilter);
+        return matchKw && matchPlat && matchGenre && matchAge;
       });
+
+      if (currentProfile) {
+        list = [...list].sort((a, b) => Number(isRecommendedForUser(b, currentProfile)) - Number(isRecommendedForUser(a, currentProfile)));
+      }
 
       el("game-list").innerHTML = list.length
         ? list.map(g => {
-            const hasExtraMod = Array.isArray(g.downloads) && g.downloads.length > 1;
+            const hasExtra = Array.isArray(g.downloads) && g.downloads.length > 1;
+            const rec = isRecommendedForUser(g, currentProfile);
             return `
               <div class="card">
                 <img src="${g.cover || ""}" alt="${g.title || ""}" />
                 <div class="card-body">
                   <div class="badges">
+                    ${rec ? `<span class="badge green">Đề xuất cho bạn</span>` : ""}
                     <span class="badge">${g.platform || ""}</span>
                     <span class="badge alt">${g.genre || ""}</span>
-                    <span class="badge alt">${g.modType || ""}</span>
+                    <span class="badge alt">${Number(g.minAge || 0)}+</span>
                     <span class="badge alt">${g.size || ""}</span>
-                    ${hasExtraMod ? `<span class="badge pink">+ Mod/Save rời</span>` : ""}
+                    ${hasExtra ? `<span class="badge pink">+ File rời</span>` : ""}
                   </div>
                   <h2 style="font-size:1.08rem;">${g.title || ""}</h2>
                   <p>${g.summary || ""}</p>
@@ -413,39 +571,6 @@
         : `<p style="color:var(--muted);">Chưa có game nào phù hợp bộ lọc.</p>`;
     }
 
-    async function loadPendingGames() {
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
-      const q = query(collection(db, "games"), where("status", "==", "pending"));
-      const snap = await getDocs(q);
-      const pending = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-
-      el("pending-list").innerHTML = pending.length
-        ? pending.map(g => `
-          <div class="pending-item">
-            <div>
-              <div><b>${g.title}</b> <span class="badge">${g.platform}</span> <span class="badge alt">${g.modType}</span></div>
-              <small style="color:var(--muted);">Người gửi: ${g.authorEmail || g.authorUid} | Dung lượng: ${g.size}</small>
-            </div>
-            <div style="display:flex; gap:8px;">
-              <button class="btn-success" onclick="window.approveGame('${g.id}')">Duyệt</button>
-              <button class="btn-danger" onclick="window.rejectGame('${g.id}')">Từ chối / Xóa</button>
-            </div>
-          </div>
-        `).join("")
-        : `<p style="color:var(--muted); margin-top:8px;">Không có game nào đang chờ duyệt.</p>`;
-    }
-
-    window.approveGame = async (id) => {
-      await updateDoc(doc(db, "games", id), { status: "approved" });
-      await loadPendingGames();
-      await loadApprovedGames();
-    };
-
-    window.rejectGame = async (id) => {
-      await deleteDoc(doc(db, "games", id));
-      await loadPendingGames();
-    };
-
     el("btn-login").addEventListener("click", async () => {
       el("auth-msg").textContent = "Đang đăng nhập...";
       try {
@@ -453,16 +578,6 @@
         el("auth-msg").textContent = "";
       } catch (err) {
         el("auth-msg").textContent = "Lỗi đăng nhập: " + err.message;
-      }
-    });
-
-    el("btn-register").addEventListener("click", async () => {
-      el("auth-msg").textContent = "Đang tạo tài khoản...";
-      try {
-        await createUserWithEmailAndPassword(auth, el("email").value.trim(), el("password").value);
-        el("auth-msg").textContent = "Đăng ký thành công!";
-      } catch (err) {
-        el("auth-msg").textContent = "Lỗi đăng ký: " + err.message;
       }
     });
 
@@ -476,12 +591,51 @@
       }
     });
 
+    el("btn-register").addEventListener("click", async () => {
+      const email = el("email").value.trim();
+      const password = el("password").value;
+      const name = el("reg-name").value.trim();
+      const gender = el("reg-gender").value;
+      const dob = el("reg-dob").value;
+
+      if (!name || !gender || !dob) {
+        el("auth-msg").textContent = "Vui lòng nhập đầy đủ Tên, Giới tính và Ngày tháng năm sinh.";
+        return;
+      }
+
+      el("auth-msg").textContent = "Đang tạo tài khoản và cấp UID...";
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        currentProfile = await ensureUserProfile(cred.user, { name, gender, dob });
+        el("auth-msg").textContent = `Tạo tài khoản thành công! UID của bạn: ${currentProfile.uidNumber}`;
+      } catch (err) {
+        el("auth-msg").textContent = "Lỗi đăng ký: " + err.message;
+      }
+    });
+
+    el("setting-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+      const newName = el("set-name").value.trim();
+      const newGender = el("set-gender").value;
+      if (!newName) return;
+
+      el("setting-msg").textContent = "Đang lưu cài đặt...";
+      await updateDoc(doc(db, "users", currentUser.uid), {
+        name: newName,
+        gender: newGender
+      });
+      currentProfile = { ...currentProfile, name: newName, gender: newGender };
+      el("setting-msg").textContent = "Đã cập nhật tên và giới tính!";
+      renderUserHeader();
+      renderGames();
+    });
+
     el("game-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!currentUser || currentUser.uid !== ADMIN_UID) return;
+      if (!currentUser || currentUser.uid !== ADMIN_AUTH_UID) return;
 
-      el("submit-msg").textContent = "Đang đăng game trực tiếp...";
-
+      el("submit-msg").textContent = "Đang đăng game...";
       const features = el("g-features").value.split("\n").map(s => s.trim()).filter(Boolean);
       const downloads = [{
         label: el("g-dl-label").value.trim(),
@@ -491,11 +645,9 @@
 
       const modUrl = el("g-mod-url").value.trim();
       if (modUrl) {
-        const modLabel = el("g-mod-label").value.trim() || "File Mod / Save Data rời";
-        const modSize = el("g-mod-size").value.trim();
         downloads.push({
-          label: modLabel,
-          note: modSize ? `Mod / Save rời — ${modSize}` : "Mod / Save rời",
+          label: el("g-mod-label").value.trim() || "File rời",
+          note: el("g-mod-size").value.trim() ? `File rời — ${el("g-mod-size").value.trim()}` : "File rời",
           url: modUrl
         });
       }
@@ -504,7 +656,7 @@
         title: el("g-title").value.trim(),
         platform: el("g-platform").value,
         genre: el("g-genre").value,
-        modType: el("g-status").value,
+        minAge: Number(el("g-min-age").value || 0),
         size: el("g-size").value.trim(),
         cover: el("g-cover").value.trim(),
         summary: el("g-summary").value.trim(),
@@ -513,48 +665,71 @@
         downloads,
         status: "approved",
         authorUid: currentUser.uid,
-        authorEmail: currentUser.email || "",
+        authorCustomUid: ADMIN_CUSTOM_UID,
         createdAt: serverTimestamp()
       });
 
       el("game-form").reset();
-      el("submit-msg").textContent = "Đã đăng game thành công và hiển thị ngay trên trang chủ!";
-      await loadApprovedGames();
+      el("submit-msg").textContent = "Đã đăng game thành công!";
+      await loadGames();
     });
+
+    function renderUserHeader() {
+      if (!currentUser || !currentProfile) {
+        el("user-status").textContent = "Chưa đăng nhập";
+        return;
+      }
+      const isAdm = currentUser.uid === ADMIN_AUTH_UID;
+      const age = calcAge(currentProfile.dob);
+      el("user-status").innerHTML = `
+        <div class="user-bar">
+          <span>
+            <b>${currentProfile.name}</b>
+            <span class="badge">UID: ${currentProfile.uidNumber}</span>
+            <span class="badge alt">${currentProfile.gender}</span>
+            ${age !== null ? `<span class="badge alt">${age} tuổi</span>` : ""}
+            ${isAdm ? `<span class="badge pink">ADMIN</span>` : ""}
+          </span>
+          <button class="btn-muted" id="btn-toggle-setting">Setting</button>
+          <button class="btn-muted" id="btn-logout">Đăng xuất</button>
+        </div>
+      `;
+
+      el("btn-toggle-setting").addEventListener("click", () => {
+        el("setting-panel").classList.toggle("active");
+        el("setting-msg").textContent = "";
+      });
+      el("btn-logout").addEventListener("click", () => signOut(auth));
+    }
 
     onAuthStateChanged(auth, async (user) => {
       currentUser = user;
       if (user) {
-        const isAdm = user.uid === ADMIN_UID;
-        el("user-status").innerHTML = `
-          <span>Xin chào, <b>${user.email || user.displayName || user.uid}</b> ${isAdm ? '<span class="badge pink">ADMIN</span>' : ""}</span>
-          <button class="btn-muted" id="btn-logout" style="margin-left:8px;">Đăng xuất</button>
-        `;
-        document.getElementById("btn-logout").addEventListener("click", () => signOut(auth));
-        el("login-box").style.display = "none";
+        currentProfile = await ensureUserProfile(user);
+        const isAdm = user.uid === ADMIN_AUTH_UID;
 
-        if (isAdm) {
-          el("submit-panel").classList.add("active");
-          el("admin-panel").classList.add("active");
-          await loadPendingGames();
-        } else {
-          el("submit-panel").classList.remove("active");
-          el("admin-panel").classList.remove("active");
-        }
+        el("login-box").style.display = "none";
+        el("submit-panel").classList.toggle("active", isAdm);
+        el("set-name").value = currentProfile.name || "";
+        el("set-gender").value = currentProfile.gender || "Khác";
+        el("set-uid").value = String(currentProfile.uidNumber || "");
+        renderUserHeader();
       } else {
-        el("user-status").textContent = "Chưa đăng nhập";
+        currentProfile = null;
         el("login-box").style.display = "flex";
         el("submit-panel").classList.remove("active");
-        el("admin-panel").classList.remove("active");
+        el("setting-panel").classList.remove("active");
+        renderUserHeader();
       }
+      renderGames();
     });
 
-    ["search", "filter-platform", "filter-genre", "filter-status"].forEach(id => {
+    ["search", "filter-platform", "filter-genre", "filter-age"].forEach(id => {
       el(id).addEventListener("input", renderGames);
       el(id).addEventListener("change", renderGames);
     });
 
-    loadApprovedGames();
+    loadGames();
   </script>
 </body>
 </html>
