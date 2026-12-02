@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Game Mod & Việt Hóa</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 20px; }
+    .container { max-width: 1100px; margin: auto; }
+    header { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; color: #38bdf8; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; }
+    input, select { padding: 10px 14px; border-radius: 8px; border: 1px solid #334155; background: #1e293b; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .card img { width: 100%; height: 160px; object-fit: cover; }
+    .card-body { padding: 14px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .badges { display: flex; gap: 6px; flex-wrap: wrap; }
+    .badge { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; background: #0284c7; color: #fff; }
+    .badge.alt { background: #475569; }
+    .card h2 { font-size: 1.1rem; }
+    .card p { font-size: 0.9rem; color: #cbd5e1; flex: 1; }
+    .btn { display: block; text-align: center; padding: 10px; background: #2563eb; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; margin-top: 8px; }
+    .btn:hover { background: #1d4ed8; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>KHO GAME MOD & VIỆT HÓA</h1>
+      <div class="controls">
+        <input type="text" id="search" placeholder="Tìm tên game..." />
+        <select id="platform">
+          <option value="ALL">Tất cả nền tảng</option>
+          <option value="PC">PC</option>
+          <option value="Android">Android</option>
+          <option value="iOS">iOS</option>
+        </select>
+      </div>
+    </header>
+    <div class="grid" id="game-list"></div>
+  </div>
+
+  <script>
+    let allGames = [];
+
+    async function loadGames() {
+      const res = await fetch('./games.json');
+      allGames = await res.json();
+      renderGames();
+    }
+
+    function renderGames() {
+      const keyword = document.getElementById('search').value.toLowerCase();
+      const platform = document.getElementById('platform').value;
+      const list = document.getElementById('game-list');
+
+      const filtered = allGames.filter(g => {
+        const matchName = g.title.toLowerCase().includes(keyword);
+        const matchPlat = platform === 'ALL' || g.platform === platform;
+        return matchName && matchPlat;
+      });
+
+      list.innerHTML = filtered.map(g => `
+        <div class="card">
+          <img src="${g.cover}" alt="${g.title}" />
+          <div class="card-body">
+            <div class="badges">
+              <span class="badge">${g.platform}</span>
+              <span class="badge alt">${g.status}</span>
+              <span class="badge alt">${g.size}</span>
+            </div>
+            <h2>${g.title}</h2>
+            <p>${g.summary}</p>
+            <a class="btn" href="game.html?id=${encodeURIComponent(g.id)}">Xem chi tiết & Tải</a>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('search').addEventListener('input', renderGames);
+    document.getElementById('platform').addEventListener('change', renderGames);
+    loadGames();
+  </script>
+</body>
+</html>

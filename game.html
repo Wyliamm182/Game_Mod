@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chi tiết Game</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 20px; line-height: 1.6; }
+    .container { max-width: 820px; margin: auto; background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px; }
+    .back { display: inline-block; color: #38bdf8; text-decoration: none; margin-bottom: 16px; }
+    img { width: 100%; max-height: 360px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; }
+    h1 { font-size: 1.6rem; margin-bottom: 8px; }
+    .meta { color: #94a3b8; margin-bottom: 16px; font-size: 0.95rem; }
+    h2 { font-size: 1.15rem; color: #38bdf8; margin: 18px 0 8px; border-bottom: 1px solid #334155; padding-bottom: 4px; }
+    ul { padding-left: 20px; }
+    pre { white-space: pre-wrap; background: #0f172a; padding: 12px; border-radius: 8px; border: 1px solid #334155; }
+    .dl-item { display: flex; justify-content: space-between; align-items: center; gap: 12px; background: #0f172a; padding: 12px 14px; border-radius: 8px; border: 1px solid #334155; margin-top: 10px; flex-wrap: wrap; }
+    .dl-btn { padding: 9px 16px; background: #16a34a; color: #fff; text-decoration: none; border-radius: 8px; font-weight: 600; }
+    .dl-btn:hover { background: #15803d; }
+  </style>
+</head>
+<body>
+  <div class="container" id="content">Đang tải dữ liệu...</div>
+
+  <script>
+    async function loadDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get('id');
+      const res = await fetch('./games.json');
+      const games = await res.json();
+      const game = games.find(g => g.id === id);
+
+      const box = document.getElementById('content');
+      if (!game) {
+        box.innerHTML = '<a class="back" href="index.html">← Quay lại trang chủ</a><p>Không tìm thấy game.</p>';
+        return;
+      }
+
+      document.title = game.title;
+      box.innerHTML = `
+        <a class="back" href="index.html">← Quay lại danh sách</a>
+        <img src="${game.cover}" alt="${game.title}" />
+        <h1>${game.title}</h1>
+        <div class="meta">Nền tảng: <b>${game.platform}</b> | Thể loại: <b>${game.genre}</b> | Tình trạng: <b>${game.status}</b> | Dung lượng: <b>${game.size}</b></div>
+        <p>${game.summary}</p>
+
+        <h2>Tính năng Mod / Port</h2>
+        <ul>${game.modFeatures.map(f => `<li>${f}</li>`).join('')}</ul>
+
+        <h2>Hướng dẫn cài đặt</h2>
+        <pre>${game.guide}</pre>
+
+        <h2>Link tải về</h2>
+        ${game.downloads.map(d => `
+          <div class="dl-item">
+            <div>
+              <div><b>${d.label}</b></div>
+              <small style="color:#94a3b8">${d.note}</small>
+            </div>
+            <a class="dl-btn" href="${d.url}" target="_blank" rel="noopener">Tải xuống</a>
+          </div>
+        `).join('')}
+      `;
+    }
+    loadDetail();
+  </script>
+</body>
+</html>
