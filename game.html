@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CYBER MOD // Chi tiết Game</title>
+  <title>SANDBOXSHELF // Chi tiết</title>
   <style>
     :root {
       --bg: #070913;
@@ -13,6 +13,7 @@
       --cyan: #00f0ff;
       --pink: #ff2a85;
       --green: #00ff9d;
+      --gold: #ffd000;
       --text: #eef6ff;
       --muted: #8fa3c4;
     }
@@ -82,6 +83,7 @@
     }
 
     .meta b { color: var(--cyan); }
+    .meta .vip-tag { color: var(--gold); font-weight: 700; }
 
     h2 {
       font-size: 1.12rem;
@@ -123,21 +125,40 @@
       background: linear-gradient(135deg, #00ff9d, #00b871);
       color: #041c12;
       text-decoration: none;
+      border: none;
       border-radius: 7px;
       font-weight: 700;
+      cursor: pointer;
       box-shadow: 0 0 12px rgba(0, 255, 157, 0.22);
     }
 
-    /* Nút tải thứ 2 (file mod / save data rời) */
+    .dl-btn.vip-btn {
+      background: linear-gradient(135deg, #ffd000, #e09f00);
+      color: #1b1400;
+    }
+
+    .dl-btn:disabled {
+      background: #232f4d;
+      color: var(--muted);
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
     .dl-item:nth-of-type(2) {
       border-color: rgba(255, 42, 133, 0.35);
       background: rgba(255, 42, 133, 0.05);
     }
 
-    .dl-item:nth-of-type(2) .dl-btn {
+    .dl-item:nth-of-type(2) .dl-btn:not(:disabled) {
       background: linear-gradient(135deg, #ff2a85, #c91262);
       color: #ffffff;
       box-shadow: 0 0 12px rgba(255, 42, 133, 0.28);
+    }
+
+    .notice {
+      margin-top: 10px;
+      font-size: 0.9rem;
+      color: var(--gold);
     }
   </style>
 </head>
@@ -146,7 +167,8 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
-    import { getFirestore, doc, getDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+    import { getAuth, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
+    import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCFWoaV4wPFzSMWKHhR5LHNAwlpiHwM5x8",
@@ -157,51 +179,140 @@
       appId: "1:1077850157612:web:ed56b79c16f92ea2535789"
     };
 
+    const ADMIN_AUTH_UID = "sjyMaVfhg5TO4SeE1OgTcFIhAE82";
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = getFirestore(app);
 
     const params = new URLSearchParams(window.location.search);
     const id = params.get("id");
     const box = document.getElementById("content");
 
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[c]));
+    const safeUrl = (u) => /^https?:\/\//i.test(String(u ?? "").trim()) ? String(u).trim() : "";
+
+    let gameData = null;
+    let currentUser = null;
+    let userProfile = null;
+
+    function canAccessVip() {
+      if (!gameData?.vip) return true;
+      if (!currentUser || !userProfile) return false;
+      if (currentUser.uid === ADMIN_AUTH_UID) return true;
+      if (userProfile.claimedVipItemId && userProfile.claimedVipItemId !== id) return false;
+      const checkins = Array.isArray(userProfile.checkins) ? userProfile.checkins.length : 0;
+      return checkins >= 3;
+    }
+
+    function renderDetail() {
+      if (!gameData) return;
+      const isVip = Boolean(gameData.vip);
+      const unlocked = canAccessVip();
+      const checkins = Array.isArray(userProfile?.checkins) ? userProfile.checkins.length : 0;
+      const features = Array.isArray(gameData.modFeatures) ? gameData.modFeatures : [];
+      const downloads = Array.isArray(gameData.downloads) ? gameData.downloads : [];
+      const coverUrl = safeUrl(gameData.cover);
+
+      let vipNotice = "";
+      if (isVip) {
+        if (!currentUser) {
+          vipNotice = `<p class="notice">Món VIP: hãy quay lại trang chủ đăng nhập và điểm danh đủ 3 lần để mở tải 1 món VIP.</p>`;
+        } else if (currentUser.uid !== ADMIN_AUTH_UID && userProfile?.claimedVipItemId && userProfile.claimedVipItemId !== id) {
+          vipNotice = `<p class="notice">Tài khoản này đã dùng lượt tải VIP cho một món khác.</p>`;
+        } else if (currentUser.uid !== ADMIN_AUTH_UID && checkins < 3) {
+          vipNotice = `<p class="notice">Món VIP: bạn mới điểm danh ${checkins}/3 lần. Cần thêm ${3 - checkins} lần điểm danh nữa.</p>`;
+        }
+      }
+
+      box.innerHTML = `
+        <a class="back" href="index.html">← Quay lại SandboxShelf</a>
+        ${coverUrl ? `<img src="${esc(coverUrl)}" alt="${esc(gameData.title || "")}" />` : ""}
+        <h1>${esc(gameData.title || "")}</h1>
+        <div class="meta">
+          Mảng: <b>${esc(gameData.genre || "Idea")}</b> |
+          Nền tảng: <b>${esc(gameData.platform || "Chung")}</b> |
+          Loại: ${isVip ? `<span class="vip-tag">VIP (3 điểm danh)</span>` : `<b>Thường</b>`}
+          ${gameData.size ? ` | Dung lượng: <b>${esc(gameData.size)}</b>` : ""}
+        </div>
+        <p>${esc(gameData.summary || "")}</p>
+
+        <h2>Điểm tự chế / Ghi chú</h2>
+        <ul>${features.length ? features.map(f => `<li>${esc(f)}</li>`).join("") : "<li>Sản phẩm do dev tự nghĩ và tự làm.</li>"}</ul>
+
+        <h2>Cách chạy / Hướng dẫn</h2>
+        <pre>${esc(gameData.guide || "Tải file về và chạy trực tiếp theo hướng dẫn của từng bản.")}</pre>
+
+        <h2>Link tải về</h2>
+        ${vipNotice}
+        ${downloads.length ? downloads.map((d, idx) => {
+          const target = safeUrl(d.url);
+          if (!target) {
+            return `<div class="dl-item"><div><b>${esc(d.label || "Tải xuống")}</b></div><span style="color:var(--muted)">Link chưa cập nhật</span></div>`;
+          }
+          if (!isVip) {
+            return `
+              <div class="dl-item">
+                <div>
+                  <div><b>${esc(d.label || "Tải xuống")}</b></div>
+                  <small style="color:var(--muted)">${esc(d.note || "")}</small>
+                </div>
+                <a class="dl-btn" href="${esc(target)}" target="_blank" rel="noopener">Tải xuống</a>
+              </div>
+            `;
+          }
+          return `
+            <div class="dl-item">
+              <div>
+                <div><b>${esc(d.label || "Tải xuống VIP")}</b></div>
+                <small style="color:var(--muted)">${esc(d.note || "Hàng VIP — cần 3 điểm danh")}</small>
+              </div>
+              <button type="button" class="dl-btn vip-btn" data-vip-url="${esc(target)}" data-dl-idx="${idx}" ${unlocked ? "" : "disabled"}>
+                ${unlocked ? "Tải đồ VIP" : "Khóa VIP"}
+              </button>
+            </div>
+          `;
+        }).join("") : `<p style="color:var(--muted); margin-top:8px;">Chưa có link tải.</p>`}
+      `;
+
+      document.querySelectorAll("[data-vip-url]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!canAccessVip() || !currentUser) return;
+          const url = safeUrl(btn.getAttribute("data-vip-url"));
+          if (!url) return;
+
+          if (currentUser.uid !== ADMIN_AUTH_UID && !userProfile?.claimedVipItemId) {
+            await updateDoc(doc(db, "users", currentUser.uid), { claimedVipItemId: id });
+            userProfile = { ...userProfile, claimedVipItemId: id };
+            renderDetail();
+          }
+          window.open(url, "_blank", "noopener");
+        });
+      });
+    }
+
     if (!id) {
-      box.innerHTML = '<a class="back" href="index.html">← Quay lại danh sách</a><p>Thiếu mã game.</p>';
+      box.innerHTML = '<a class="back" href="index.html">← Quay lại SandboxShelf</a><p>Thiếu mã sản phẩm.</p>';
     } else {
       const snap = await getDoc(doc(db, "games", id));
       if (!snap.exists()) {
-        box.innerHTML = '<a class="back" href="index.html">← Quay lại danh sách</a><p>Không tìm thấy game hoặc game chưa được duyệt.</p>';
+        box.innerHTML = '<a class="back" href="index.html">← Quay lại SandboxShelf</a><p>Không tìm thấy sản phẩm trên kệ.</p>';
       } else {
-        const g = snap.data();
-        document.title = (g.title || "Chi tiết Game") + " // CYBER MOD";
-        const features = Array.isArray(g.modFeatures) ? g.modFeatures : [];
-        const downloads = Array.isArray(g.downloads) ? g.downloads : [];
-
-        box.innerHTML = `
-          <a class="back" href="index.html">← Quay lại danh sách</a>
-          ${g.cover ? `<img src="${g.cover}" alt="${g.title || ""}" />` : ""}
-          <h1>${g.title || ""}</h1>
-          <div class="meta">Nền tảng: <b>${g.platform || ""}</b> | Thể loại: <b>${g.genre || ""}</b> | Loại: <b>${g.modType || ""}</b> | Dung lượng: <b>${g.size || ""}</b></div>
-          <p>${g.summary || ""}</p>
-
-          <h2>Tính năng Mod / Port</h2>
-          <ul>${features.length ? features.map(f => `<li>${f}</li>`).join("") : "<li>Đang cập nhật</li>"}</ul>
-
-          <h2>Hướng dẫn cài đặt</h2>
-          <pre>${g.guide || "Chưa có hướng dẫn chi tiết."}</pre>
-
-          <h2>Link tải về</h2>
-          ${downloads.map(d => `
-            <div class="dl-item">
-              <div>
-                <div><b>${d.label || "Tải xuống"}</b></div>
-                <small style="color:var(--muted)">${d.note || ""}</small>
-              </div>
-              <a class="dl-btn" href="${d.url}" target="_blank" rel="noopener">Tải xuống</a>
-            </div>
-          `).join("")}
-        `;
+        gameData = { id: snap.id, ...snap.data() };
+        document.title = (gameData.title || "Chi tiết") + " // SANDBOXSHELF";
+        renderDetail();
       }
     }
+
+    onAuthStateChanged(auth, async (u) => {
+      currentUser = u;
+      if (u) {
+        const uSnap = await getDoc(doc(db, "users", u.uid));
+        userProfile = uSnap.exists() ? uSnap.data() : null;
+      } else {
+        userProfile = null;
+      }
+      renderDetail();
+    });
   </script>
 </body>
 </html>
