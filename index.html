@@ -110,19 +110,21 @@
     .tag.ok { background: rgba(0, 255, 157, 0.16); color: var(--green); }
 
     .msg { font-size: 0.86rem; color: var(--cyan); margin-top: 8px; }
-    .hidden { display: none !important; }
+    .is-hidden { display: none !important; }
 
-    /* Modal Auth gọn */
+    /* Modal Auth */
     .backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 5, 14, 0.78);
-      display: flex;
+      background: rgba(2, 5, 14, 0.82);
+      display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
-      z-index: 90;
+      z-index: 999;
     }
+
+    .backdrop.show { display: flex; }
 
     .modal {
       width: 100%;
@@ -131,14 +133,12 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      position: relative;
     }
 
     .modal-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      margin-bottom: 2px;
     }
 
     .tab-switch {
@@ -157,7 +157,6 @@
       text-align: center;
       font-size: 0.78rem;
       color: var(--muted);
-      margin: 2px 0;
     }
   </style>
 </head>
@@ -179,7 +178,7 @@
         </button>
       </div>
 
-      <div class="row hidden" id="user-area">
+      <div class="row is-hidden" id="user-area">
         <span id="user-label" style="font-size:0.9rem;"></span>
         <button type="button" class="btn-green" id="btn-checkin">Điểm danh</button>
         <button type="button" class="btn-muted" id="btn-logout">Thoát</button>
@@ -188,7 +187,6 @@
 
     <div id="global-msg" class="msg" style="margin-top:-8px;"></div>
 
-    <!-- BỘ LỌC -->
     <section class="box">
       <div class="grid-form">
         <input type="text" id="q" placeholder="Tìm món tự nghĩ..." />
@@ -208,8 +206,7 @@
       </div>
     </section>
 
-    <!-- FORM ĐĂNG NHANH CHO ADMIN -->
-    <section class="box hidden" id="admin-box">
+    <section class="box is-hidden" id="admin-box">
       <form id="add-form">
         <div class="grid-form">
           <input type="text" id="p-title" placeholder="Tên sản phẩm" required />
@@ -236,12 +233,11 @@
       </form>
     </section>
 
-    <!-- DANH SÁCH SẢN PHẨM -->
     <section class="grid-cards" id="list"></section>
   </div>
 
-  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ GỌN -->
-  <div class="backdrop hidden" id="auth-modal">
+  <!-- MODAL ĐĂNG NHẬP / ĐĂNG KÝ -->
+  <div class="backdrop" id="auth-modal" aria-hidden="true">
     <div class="modal">
       <div class="modal-top">
         <b>TÀI KHOẢN SANDBOXSHELF</b>
@@ -273,6 +269,69 @@
     </div>
   </div>
 
+  <!-- Script giao diện chạy độc lập trước để nút mở modal luôn bấm được -->
+  <script>
+    let __authMode = "login";
+    let __googleTrigger = null;
+    let __emailAuthTrigger = null;
+
+    function uiSetAuthMode(mode) {
+      __authMode = mode;
+      document.getElementById("tab-login").classList.toggle("active", mode === "login");
+      document.getElementById("tab-signup").classList.toggle("active", mode === "signup");
+      document.getElementById("btn-submit-auth").textContent = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
+      document.getElementById("modal-msg").textContent = "";
+    }
+
+    function uiOpenModal(mode = "login") {
+      uiSetAuthMode(mode);
+      const modal = document.getElementById("auth-modal");
+      modal.classList.add("show");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    function uiCloseModal() {
+      const modal = document.getElementById("auth-modal");
+      modal.classList.remove("show");
+      modal.setAttribute("aria-hidden", "true");
+      document.getElementById("modal-msg").textContent = "";
+    }
+
+    document.getElementById("btn-open-auth").addEventListener("click", () => uiOpenModal("login"));
+    document.getElementById("btn-close-auth").addEventListener("click", uiCloseModal);
+    document.getElementById("tab-login").addEventListener("click", () => uiSetAuthMode("login"));
+    document.getElementById("tab-signup").addEventListener("click", () => uiSetAuthMode("signup"));
+
+    document.getElementById("auth-modal").addEventListener("click", (e) => {
+      if (e.target.id === "auth-modal") uiCloseModal();
+    });
+
+    document.getElementById("btn-google-header").addEventListener("click", () => {
+      if (typeof __googleTrigger === "function") {
+        __googleTrigger();
+      } else {
+        uiOpenModal("login");
+        document.getElementById("modal-msg").textContent = "Đang tải thư viện Google/Firebase...";
+      }
+    });
+
+    document.getElementById("btn-google-modal").addEventListener("click", () => {
+      if (typeof __googleTrigger === "function") {
+        __googleTrigger();
+      } else {
+        document.getElementById("modal-msg").textContent = "Không tải được SDK Firebase (kiểm tra mạng hoặc mở qua server local/hosting).";
+      }
+    });
+
+    document.getElementById("btn-submit-auth").addEventListener("click", () => {
+      if (typeof __emailAuthTrigger === "function") {
+        __emailAuthTrigger(__authMode);
+      } else {
+        document.getElementById("modal-msg").textContent = "Không tải được SDK Firebase (kiểm tra mạng hoặc mở qua server local/hosting).";
+      }
+    });
+  </script>
+
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
     import {
@@ -281,6 +340,7 @@
       createUserWithEmailAndPassword,
       GoogleAuthProvider,
       signInWithPopup,
+      signInWithRedirect,
       signOut,
       onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -316,30 +376,11 @@
     let items = [];
     let user = null;
     let profile = null;
-    let authMode = "login";
 
     const $ = (id) => document.getElementById(id);
-    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&","<":"<",">":">",'"':""","'":"'" }[c]));
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const safeUrl = (u) => /^https?:\/\//i.test(String(u ?? "").trim()) ? String(u).trim() : "";
     const todayKey = () => new Date().toISOString().slice(0, 10);
-
-    function setAuthMode(mode) {
-      authMode = mode;
-      $("tab-login").classList.toggle("active", mode === "login");
-      $("tab-signup").classList.toggle("active", mode === "signup");
-      $("btn-submit-auth").textContent = mode === "login" ? "Đăng nhập" : "Tạo tài khoản";
-      $("modal-msg").textContent = "";
-    }
-
-    function openAuthModal(mode = "login") {
-      setAuthMode(mode);
-      $("auth-modal").classList.remove("hidden");
-    }
-
-    function closeAuthModal() {
-      $("auth-modal").classList.add("hidden");
-      $("modal-msg").textContent = "";
-    }
 
     async function loadProfile(u) {
       const ref = doc(db, "users", u.uid);
@@ -356,9 +397,13 @@
     }
 
     async function loadItems() {
-      const q = query(collection(db, "games"), where("status", "==", "approved"));
-      const snap = await getDocs(q);
-      items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      try {
+        const q = query(collection(db, "games"), where("status", "==", "approved"));
+        const snap = await getDocs(q);
+        items = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      } catch (e) {
+        $("global-msg").textContent = "Lỗi đọc danh sách: " + e.message;
+      }
       render();
     }
 
@@ -375,14 +420,14 @@
 
     function renderAuth() {
       if (!user) {
-        $("guest-area").classList.remove("hidden");
-        $("user-area").classList.add("hidden");
-        $("admin-box").classList.add("hidden");
+        $("guest-area").classList.remove("is-hidden");
+        $("user-area").classList.add("is-hidden");
+        $("admin-box").classList.add("is-hidden");
         return;
       }
-      $("guest-area").classList.add("hidden");
-      $("user-area").classList.remove("hidden");
-      $("admin-box").classList.toggle("hidden", user.uid !== ADMIN_AUTH_UID);
+      $("guest-area").classList.add("is-hidden");
+      $("user-area").classList.remove("is-hidden");
+      $("admin-box").classList.toggle("is-hidden", user.uid !== ADMIN_AUTH_UID);
 
       const count = getCheckinCount();
       const doneToday = (profile?.checkins || []).includes(todayKey());
@@ -418,7 +463,7 @@
             ? `<a class="btn btn-cyan" href="${esc(dl)}" target="_blank" rel="noopener">Tải ngay</a>`
             : `<span class="msg">Chưa có link</span>`;
         } else if (!user) {
-          actionHtml = `<button type="button" class="btn btn-muted" disabled>Đăng nhập & điểm danh 3 lần</button>`;
+          actionHtml = `<button type="button" class="btn btn-muted" disabled>Đăng nhập &amp; điểm danh 3 lần</button>`;
         } else if (unlocked && dl) {
           actionHtml = `<button type="button" class="btn btn-gold" data-vip-dl="${esc(it.id)}" data-url="${esc(dl)}">Tải đồ VIP</button>`;
         } else if (profile?.claimedVipItemId && profile.claimedVipItemId !== it.id) {
@@ -460,49 +505,43 @@
       });
     }
 
-    async function handleGoogleLogin() {
+    __googleTrigger = async () => {
+      $("modal-msg").textContent = "Đang mở đăng nhập Google...";
       $("global-msg").textContent = "Đang mở đăng nhập Google...";
       try {
         await signInWithPopup(auth, googleProvider);
-        closeAuthModal();
+        uiCloseModal();
         $("global-msg").textContent = "";
       } catch (e) {
+        if (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment") {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        }
         $("modal-msg").textContent = "Lỗi Google: " + e.message;
         $("global-msg").textContent = "Lỗi Google: " + e.message;
       }
-    }
+    };
 
-    $("btn-open-auth").addEventListener("click", () => openAuthModal("login"));
-    $("btn-close-auth").addEventListener("click", closeAuthModal);
-    $("tab-login").addEventListener("click", () => setAuthMode("login"));
-    $("tab-signup").addEventListener("click", () => setAuthMode("signup"));
-    $("btn-google-header").addEventListener("click", handleGoogleLogin);
-    $("btn-google-modal").addEventListener("click", handleGoogleLogin);
-
-    $("auth-modal").addEventListener("click", (e) => {
-      if (e.target === $("auth-modal")) closeAuthModal();
-    });
-
-    $("btn-submit-auth").addEventListener("click", async () => {
+    __emailAuthTrigger = async (mode) => {
       const email = $("email").value.trim();
       const pass = $("pass").value;
       if (!email || !pass) {
         $("modal-msg").textContent = "Nhập đủ email và mật khẩu.";
         return;
       }
-      $("modal-msg").textContent = authMode === "login" ? "Đang đăng nhập..." : "Đang tạo tài khoản...";
+      $("modal-msg").textContent = mode === "login" ? "Đang đăng nhập..." : "Đang tạo tài khoản...";
       try {
-        if (authMode === "login") {
+        if (mode === "login") {
           await signInWithEmailAndPassword(auth, email, pass);
         } else {
           await createUserWithEmailAndPassword(auth, email, pass);
         }
-        closeAuthModal();
+        uiCloseModal();
         $("global-msg").textContent = "";
       } catch (e) {
-        $("modal-msg").textContent = e.message;
+        $("modal-msg").textContent = "Lỗi: " + e.message;
       }
-    });
+    };
 
     $("btn-logout").addEventListener("click", () => signOut(auth));
 
@@ -548,7 +587,16 @@
 
     onAuthStateChanged(auth, async (u) => {
       user = u;
-      profile = u ? await loadProfile(u) : null;
+      if (u) {
+        try {
+          profile = await loadProfile(u);
+        } catch (e) {
+          $("global-msg").textContent = "Lỗi hồ sơ user: " + e.message;
+          profile = { name: u.email || "User", checkins: [], claimedVipItemId: null };
+        }
+      } else {
+        profile = null;
+      }
       renderAuth();
       render();
     });
